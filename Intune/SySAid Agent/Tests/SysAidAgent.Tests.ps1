@@ -3,12 +3,13 @@
 Validates SysAid scripts with isolated fixtures and mocked endpoint changes; never installs the agent.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-10
-Version: 1.0.0
+Date: 2026-11-18
+Version: 1.0.2
 Run with Windows PowerShell 5.1 and Pester 3 or later. Test registry data is isolated under HKCU.
 #>
 $ErrorActionPreference = 'Stop'
 $projectDir = Split-Path -Parent $PSScriptRoot
+$packageMetadata = Get-Content -LiteralPath (Join-Path $projectDir 'Package-Metadata.json') -Raw | ConvertFrom-Json
 $testId = [guid]::NewGuid().ToString()
 $testArtifactsRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'Artifacts'))
 $testDir = Join-Path $testArtifactsRoot $testId
@@ -33,6 +34,23 @@ try {
             $metadata = Get-Content -LiteralPath (Join-Path $projectDir 'Package-Metadata.json') -Raw | ConvertFrom-Json
             (Get-FileHash -LiteralPath (Join-Path $projectDir $metadata.MsiFile)).Hash | Should Be $metadata.MsiSha256
             (Get-AuthenticodeSignature -LiteralPath (Join-Path $projectDir $metadata.MsiFile)).Status | Should Be 'Valid'
+        }
+        It 'uses the actual executable key file of the MSI service component' {
+            $installer = New-Object -ComObject WindowsInstaller.Installer
+            $database = $installer.OpenDatabase((Join-Path $projectDir $packageMetadata.MsiFile), 0)
+            $view = $null; $record = $null
+            try {
+                # Follow service -> component -> key file; a service name need not match its executable.
+                $query = "SELECT ``File``.``FileName`` FROM ``ServiceInstall``, ``Component``, ``File`` WHERE ``ServiceInstall``.``Name``='SysAidAgent' AND ``ServiceInstall``.``Component_``=``Component``.``Component`` AND ``Component``.``KeyPath``=``File``.``File``"
+                $view = $database.OpenView($query); $view.Execute(); $record = $view.Fetch()
+                $fileName = $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, @(1))
+                ($fileName -split '\|')[-1] | Should Be $packageMetadata.AgentExecutable
+                $view.Close()
+            } finally {
+                foreach ($comObject in @($record, $view, $database, $installer)) {
+                    if ($comObject) { [Runtime.InteropServices.Marshal]::FinalReleaseComObject($comObject) | Out-Null }
+                }
+            }
         }
         It 'creates a transform with ACCOUNTID and applies it to an MSI database without installing' {
             $configFile = Join-Path $testDir 'Fixture.json'
@@ -69,18 +87,20 @@ try {
     }
     Describe 'SysAid installer return codes and verification' {
         BeforeEach {
-            $global:sysAidFixture = @{ Installed = $false; ExitCode = 0; WrongAccount = $false; StartFails = $false }
-            $global:sysAidFakeConfig = '{"MsiFile":"Fixture.msi","MsiSha256":"test","TransformSha256":"test","MinimumVersion":"24.4.60.68","ServerUrl":"https://ticketing.lib.umd.edu","AccountId":"umlibraryitd","PackageRevision":1}'
+            $global:sysAidFixture = @{ Installed = $false; ExitCode = 0; WrongAccount = $false; StartFails = $false; ExecutableExists = $true }
+            $global:sysAidFakeConfig = '{"MsiFile":"Fixture.msi","MsiSha256":"test","TransformSha256":"test","MinimumVersion":"24.4.60.68","AgentExecutable":"SysAidSM.exe","ServerUrl":"https://ticketing.lib.umd.edu","AccountId":"umlibraryitd","PackageRevision":3}'
             $source = Get-Content -LiteralPath (Join-Path $projectDir 'Source\Install-SysAidAgent.ps1') -Raw
             # Only the elevation check is bypassed in this test copy. Every endpoint mutation is mocked.
             $source = $source.Replace('if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))', 'if ($false)')
             $script:installFixture = Join-Path $testDir 'Install-Fixture.ps1'
             Set-Content -LiteralPath $installFixture -Value $source -Encoding UTF8
+            # Keep installer tests isolated; the real shortcut helper is exercised on test files below.
+            Set-Content -LiteralPath (Join-Path $testDir 'Set-SysAidDesktopShortcut.ps1') -Value '[CmdletBinding(SupportsShouldProcess)]param([AllowEmptyString()][string]$ShortcutName)' -Encoding UTF8
             Mock Get-Content { $global:sysAidFakeConfig } -ParameterFilter { $LiteralPath -like '*Deployment.json' }
             Mock Get-FileHash { [pscustomobject]@{ Hash = 'test' } }
             Mock Test-Path { $global:sysAidFixture.Installed } -ParameterFilter { $LiteralPath -eq 'HKLM:\SOFTWARE\SysAid\InstalledProducts\SysAid' }
             Mock Test-Path { $false } -ParameterFilter { $Path -like '*WOW6432Node*' }
-            Mock Test-Path { $true } -ParameterFilter { $LiteralPath -like '*SysAidAgent.exe' }
+            Mock Test-Path { $global:sysAidFixture.ExecutableExists } -ParameterFilter { $LiteralPath -like '*SysAidSM.exe' }
             Mock Test-Path { $false } -ParameterFilter { $LiteralPath -eq 'HKLM:\SOFTWARE\UMDLibraries\SysAidAgent' }
             Mock Get-ItemProperty { [pscustomobject]@{ DisplayVersion = '24.4.60.68'; ServerURL = 'https://ticketing.lib.umd.edu'; AccountID = $(if ($global:sysAidFixture.WrongAccount) { 'different' } else { 'umlibraryitd' }); InstallLocation = 'C:\Program Files\SysAid' } }
             Mock Get-Service {
@@ -104,6 +124,19 @@ try {
             & $installFixture | Out-Null
             $LASTEXITCODE | Should Be 0
             Assert-MockCalled Set-ItemProperty -Times 4 -Exactly -Scope It
+        }
+        It 'completes a previously successful MSI install without reinstalling or repairing it' {
+            $global:sysAidFixture.Installed = $true
+            & $installFixture | Out-Null
+            $LASTEXITCODE | Should Be 0
+            Assert-MockCalled Start-Process -Times 0 -Exactly -Scope It
+            Assert-MockCalled Set-ItemProperty -Times 1 -Exactly -Scope It -ParameterFilter { $Name -eq 'PackageRevision' -and $Value -eq 3 }
+        }
+        It 'still rejects a missing real service executable without writing completion' {
+            $global:sysAidFixture.ExecutableExists = $false
+            & $installFixture | Out-Null
+            $LASTEXITCODE | Should Be 1
+            Assert-MockCalled Set-ItemProperty -Times 0 -Exactly -Scope It
         }
         It 'preserves MSI retry code 1618 without writing a completion marker' {
             $global:sysAidFixture.ExitCode = 1618
@@ -213,8 +246,8 @@ try {
             }
             Set-ItemProperty -LiteralPath $agentPath -Name DisplayVersion -Value '24.4.60.68'
             Set-ItemProperty -LiteralPath $agentPath -Name InstallLocation -Value $testDir
-            Set-ItemProperty -LiteralPath $markerPath -Name PackageRevision -Value 1
-            Set-Content -LiteralPath (Join-Path $testDir 'SysAidAgent.exe') -Value 'Non-executable test fixture'
+            Set-ItemProperty -LiteralPath $markerPath -Name PackageRevision -Value $packageMetadata.PackageRevision
+            Set-Content -LiteralPath (Join-Path $testDir $packageMetadata.AgentExecutable) -Value 'Non-executable test fixture'
             $detection = Get-Content -LiteralPath (Join-Path $projectDir 'Intune\Detect-SysAidAgent.ps1') -Raw
             $detection = $detection.Replace("::OpenBaseKey('LocalMachine', 'Registry64')", "::OpenBaseKey('CurrentUser', 'Registry64')")
             $detection = $detection.Replace('SOFTWARE\SysAid\InstalledProducts\SysAid', ($registryRelative + '\Agent')).Replace('SOFTWARE\UMDLibraries\SysAidAgent', ($registryRelative + '\Marker'))
@@ -249,7 +282,12 @@ try {
             $LASTEXITCODE | Should Be 1
         }
         It 'rejects a missing agent executable' {
-            Remove-Item -LiteralPath (Join-Path $testDir 'SysAidAgent.exe') -Force
+            Remove-Item -LiteralPath (Join-Path $testDir $packageMetadata.AgentExecutable) -Force
+            & $detectionFixture | Out-Null
+            $LASTEXITCODE | Should Be 1
+        }
+        It 'rejects an obsolete completion revision so corrected validation runs' {
+            Set-ItemProperty -LiteralPath $markerPath -Name PackageRevision -Value 1
             & $detectionFixture | Out-Null
             $LASTEXITCODE | Should Be 1
         }

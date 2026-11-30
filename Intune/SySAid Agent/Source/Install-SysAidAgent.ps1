@@ -3,8 +3,8 @@
 Installs the UMD Libraries SysAid agent silently as SYSTEM using its bundled MSI and MST.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-10
-Version: 1.0.0
+Date: 2026-11-18
+Version: 1.0.2
 Works as a packaged command or Intune PowerShell script installer. Supports -WhatIf.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -52,7 +52,7 @@ end {
         $installedVersion = if ($current) { [version]$current.DisplayVersion } else { [version]'0.0' }
         $msiResult = 0
         $needsRepair = $current -and $installedVersion -eq [version]$config.MinimumVersion -and
-            (-not $service -or -not (Test-Path -LiteralPath (Join-Path $current.InstallLocation 'SysAidAgent.exe') -PathType Leaf))
+            (-not $service -or -not (Test-Path -LiteralPath (Join-Path $current.InstallLocation $config.AgentExecutable) -PathType Leaf))
         if ($installedVersion -lt [version]$config.MinimumVersion -or $needsRepair) {
             # Enrollment data stays in the transform, outside the process command line.
             $msiLog = Join-Path $logDir ('MSI-Install-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
@@ -69,8 +69,9 @@ end {
             $installed.ServerURL.TrimEnd('/') -ine $config.ServerUrl.TrimEnd('/') -or $installed.AccountID -cne $config.AccountId) {
             throw 'Post-install version or enrollment configuration verification failed.'
         }
-        $executable = Join-Path $installed.InstallLocation 'SysAidAgent.exe'
-        if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw 'SysAidAgent.exe is missing.' }
+        # SysAidAgent is the service name; its MSI component key file is SysAidSM.exe.
+        $executable = Join-Path $installed.InstallLocation $config.AgentExecutable
+        if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw "Agent executable is missing: $executable" }
         Set-Service -Name 'SysAidAgent' -StartupType Automatic
         try {
             Start-Service -Name 'SysAidAgent'
@@ -79,7 +80,8 @@ end {
             if ($msiResult -ne 3010) { throw }
             Write-Warning 'The MSI requires a reboot. Verify the service and server check-in after restarting.'
         }
-        # The marker is written last; detection also checks actual agent files, version, and enrollment.
+        & (Join-Path $ScriptDir 'Set-SysAidDesktopShortcut.ps1') -ShortcutName ([string]$installed.SubmitSRShortcut) -Confirm:$false
+        # The marker is written last, after shortcut hiding and agent validation complete.
         if (-not (Test-Path -LiteralPath $markerKey)) { New-Item -Path $markerKey -Force | Out-Null }
         Set-ItemProperty -Path $markerKey -Name ServerUrl -Value $config.ServerUrl -Force
         Set-ItemProperty -Path $markerKey -Name AccountId -Value $config.AccountId -Force

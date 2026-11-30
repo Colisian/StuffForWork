@@ -3,8 +3,8 @@
 Builds a configured SysAid Win32 package and its matching Intune detection script.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-10
-Version: 1.0.0
+Date: 2026-11-18
+Version: 1.0.2
 Does not install the agent or contact Intune. Build files stay in this project's Build folder.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -42,7 +42,7 @@ end {
         $sourceDir = Join-Path $buildDir 'Source'
         $outputDir = Join-Path $buildDir 'Output'
         $intuneDir = Join-Path $PSScriptRoot 'Intune'
-        foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1')) {
+        foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')) {
             if (-not (Test-Path -LiteralPath (Join-Path $scriptSource $name))) { throw "Source script missing: $name" }
         }
         if (-not $PSCmdlet.ShouldProcess($outputDir, 'Build configured SysAid Intune package')) { return }
@@ -51,11 +51,11 @@ end {
         & icacls.exe $buildDir /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' $builderSid | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Unable to restrict the build directory.' }
         New-Item -ItemType Directory -Path $sourceDir, $outputDir, $intuneDir -Force | Out-Null
-        $allowedNames = @($metadata.MsiFile, 'SysAidAgentx64.mst', 'Deployment.json', 'Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1')
+        $allowedNames = @($metadata.MsiFile, 'SysAidAgentx64.mst', 'Deployment.json', 'Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')
         if (@(Get-ChildItem -LiteralPath $sourceDir -Force | Where-Object Name -notin $allowedNames).Count) {
             throw 'Unexpected files in the build Source directory. Review them before packaging.'
         }
-        foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1')) {
+        foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')) {
             Copy-Item -LiteralPath (Join-Path $scriptSource $name) -Destination (Join-Path $sourceDir $name) -Force
         }
         $packagePath = Join-Path $outputDir 'Install-SysAidAgent.intunewin'
@@ -68,7 +68,7 @@ end {
         $encoding = New-Object Text.UTF8Encoding($true)
         [IO.File]::WriteAllText((Join-Path $sourceDir 'Deployment.json'), ($metadata | ConvertTo-Json), $encoding)
         $template = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Templates\Detect-SysAidAgent.ps1') -Raw
-        $expectedJson = $metadata | Select-Object ServerUrl, AccountId, MinimumVersion, PackageRevision | ConvertTo-Json -Compress
+        $expectedJson = $metadata | Select-Object ServerUrl, AccountId, MinimumVersion, AgentExecutable, PackageRevision | ConvertTo-Json -Compress
         $detection = $template.Replace('@@EXPECTEDJSON@@', $expectedJson.Replace("'", "''"))
         [IO.File]::WriteAllText((Join-Path $intuneDir 'Detect-SysAidAgent.ps1'), $detection, $encoding)
         # -s is mandatory for the prep tool even though PowerShell will run the actual installation.
