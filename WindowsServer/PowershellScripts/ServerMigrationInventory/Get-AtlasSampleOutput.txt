@@ -1,0 +1,1248 @@
+{
+    "SchemaVersion":  1,
+    "Environment":  "Unspecified",
+    "ComputerName":  "LIBRWS020TV-01",
+    "CollectedUtc":  "2026-12-15T15:46:57.5259722Z",
+    "Windows":  {
+                    "Caption":  "Microsoft Windows Server 2019 Standard",
+                    "Version":  "10.0.17763",
+                    "Build":  "17763",
+                    "Architecture":  "64-bit",
+                    "LastBoot":  "2026-12-10T06:06:19.5000000-05:00",
+                    "LogicalProcessors":  2,
+                    "MemoryGiB":  7.9,
+                    "DomainJoined":  true,
+                    "DomainOrWorkgroup":  "AD.UMD.EDU",
+                    "NetFramework4Release":  461814
+                },
+    "NetworkAdapters":  [
+                            {
+                                "Description":  "Amazon Elastic Network Adapter",
+                                "IPAddress":  [
+                                                  "10.126.4.87"
+                                              ],
+                                "IPSubnet":  [
+                                                 "255.255.255.128"
+                                             ],
+                                "DefaultIPGateway":  [
+                                                         "10.126.4.1"
+                                                     ],
+                                "DNSServerSearchOrder":  [
+                                                             "10.126.4.2"
+                                                         ]
+                            }
+                        ],
+    "Volumes":  [
+                    {
+                        "DriveLetter":  null,
+                        "Name":  "\\\\?\\Volume{95d001f4-b578-11e3-93e8-806e6f6e6963}\\",
+                        "Label":  "System Reserved",
+                        "FileSystem":  "NTFS",
+                        "SizeGiB":  0.34,
+                        "FreeGiB":  0.11
+                    },
+                    {
+                        "DriveLetter":  "E:",
+                        "Name":  "E:\\",
+                        "Label":  "New Volume",
+                        "FileSystem":  "NTFS",
+                        "SizeGiB":  80,
+                        "FreeGiB":  40.96
+                    },
+                    {
+                        "DriveLetter":  "C:",
+                        "Name":  "C:\\",
+                        "Label":  null,
+                        "FileSystem":  "NTFS",
+                        "SizeGiB":  149.66,
+                        "FreeGiB":  34.83
+                    }
+                ],
+    "Features":  [
+                     {
+                         "Name":  "Web-Server",
+                         "DisplayName":  "Web Server (IIS)"
+                     },
+                     {
+                         "Name":  "Web-WebServer",
+                         "DisplayName":  "Web Server"
+                     },
+                     {
+                         "Name":  "Web-Common-Http",
+                         "DisplayName":  "Common HTTP Features"
+                     },
+                     {
+                         "Name":  "Web-Default-Doc",
+                         "DisplayName":  "Default Document"
+                     },
+                     {
+                         "Name":  "Web-Http-Errors",
+                         "DisplayName":  "HTTP Errors"
+                     },
+                     {
+                         "Name":  "Web-Static-Content",
+                         "DisplayName":  "Static Content"
+                     },
+                     {
+                         "Name":  "Web-Health",
+                         "DisplayName":  "Health and Diagnostics"
+                     },
+                     {
+                         "Name":  "Web-Http-Logging",
+                         "DisplayName":  "HTTP Logging"
+                     },
+                     {
+                         "Name":  "Web-Performance",
+                         "DisplayName":  "Performance"
+                     },
+                     {
+                         "Name":  "Web-Stat-Compression",
+                         "DisplayName":  "Static Content Compression"
+                     },
+                     {
+                         "Name":  "Web-Security",
+                         "DisplayName":  "Security"
+                     },
+                     {
+                         "Name":  "Web-Filtering",
+                         "DisplayName":  "Request Filtering"
+                     },
+                     {
+                         "Name":  "Web-App-Dev",
+                         "DisplayName":  "Application Development"
+                     },
+                     {
+                         "Name":  "Web-Net-Ext",
+                         "DisplayName":  ".NET Extensibility 3.5"
+                     },
+                     {
+                         "Name":  "Web-Net-Ext45",
+                         "DisplayName":  ".NET Extensibility 4.7"
+                     },
+                     {
+                         "Name":  "Web-ASP",
+                         "DisplayName":  "ASP"
+                     },
+                     {
+                         "Name":  "Web-Asp-Net",
+                         "DisplayName":  "ASP.NET 3.5"
+                     },
+                     {
+                         "Name":  "Web-Asp-Net45",
+                         "DisplayName":  "ASP.NET 4.7"
+                     },
+                     {
+                         "Name":  "Web-ISAPI-Ext",
+                         "DisplayName":  "ISAPI Extensions"
+                     },
+                     {
+                         "Name":  "Web-ISAPI-Filter",
+                         "DisplayName":  "ISAPI Filters"
+                     },
+                     {
+                         "Name":  "Web-Mgmt-Tools",
+                         "DisplayName":  "Management Tools"
+                     },
+                     {
+                         "Name":  "Web-Mgmt-Console",
+                         "DisplayName":  "IIS Management Console"
+                     },
+                     {
+                         "Name":  "Web-Mgmt-Compat",
+                         "DisplayName":  "IIS 6 Management Compatibility"
+                     },
+                     {
+                         "Name":  "Web-Metabase",
+                         "DisplayName":  "IIS 6 Metabase Compatibility"
+                     },
+                     {
+                         "Name":  "NET-Framework-Features",
+                         "DisplayName":  ".NET Framework 3.5 Features"
+                     },
+                     {
+                         "Name":  "NET-Framework-Core",
+                         "DisplayName":  ".NET Framework 3.5 (includes .NET 2.0 and 3.0)"
+                     },
+                     {
+                         "Name":  "NET-Framework-45-Features",
+                         "DisplayName":  ".NET Framework 4.7 Features"
+                     },
+                     {
+                         "Name":  "NET-Framework-45-Core",
+                         "DisplayName":  ".NET Framework 4.7"
+                     },
+                     {
+                         "Name":  "NET-Framework-45-ASPNET",
+                         "DisplayName":  "ASP.NET 4.7"
+                     }
+                 ],
+    "InstalledProducts":  [
+                              {
+                                  "DisplayName":  "Service Pack 4 for SQL Server 2012 (KB4018073) (64-bit)",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Hotfix 7493 for SQL Server 2012 (KB4532098) (64-bit)",
+                                  "DisplayVersion":  "11.4.7493.4",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Hotfix 7507 for SQL Server 2012 (KB4583465) (64-bit)",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 (64-bit)",
+                                  "DisplayVersion":  null,
+                                  "Publisher":  null,
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 (64-bit)",
+                                  "DisplayVersion":  null,
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft ASP.NET Core Module",
+                                  "DisplayVersion":  "12.1.20149.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 RsFx Driver",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 Setup (English)",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Database Engine Services",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 Transact-SQL ScriptDom ",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Common Files",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2010  x64 Redistributable - 10.0.40219",
+                                  "DisplayVersion":  "10.0.40219",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Common Files",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Management Studio",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 Transact-SQL Compiler Service ",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 x64 Additional Runtime - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2022 X64 Minimum Runtime - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft VSS Writer for SQL Server 2012",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Database Engine Shared",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 x64 Additional Runtime - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2008 Redistributable - x64 9.0.30729.6161",
+                                  "DisplayVersion":  "9.0.30729.6161",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Database Engine Shared",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Client Tools",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Runtime - 2.1.19 (x64)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Client Tools",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft ASP.NET Core 2.1.19 Shared Framework (x64)",
+                                  "DisplayVersion":  "2.1.19.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Database Engine Services",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server 2012 Management Studio",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Host FX Resolver - 2.1.19 (x64)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2005 Redistributable (x64)",
+                                  "DisplayVersion":  "8.0.61000",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2008 Setup Support Files ",
+                                  "DisplayVersion":  "10.1.2731.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Sql Server Customer Experience Improvement Program",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 x64 Minimum Runtime - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Host - 2.1.19 (x64)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 x64 Minimum Runtime - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 Native Client ",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2022 X64 Additional Runtime - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft System CLR Types for SQL Server 2012 (x64)",
+                                  "DisplayVersion":  "11.4.7507.2",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "Native"
+                              },
+                              {
+                                  "DisplayName":  "Ares Server",
+                                  "DisplayVersion":  "5.0.8.0",
+                                  "Publisher":  "Atlas Systems, Inc.",
+                                  "InstallLocation":  "C:\\Ares\\",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Ares Client",
+                                  "DisplayVersion":  "4.6.0.0",
+                                  "Publisher":  "Atlas Systems, Inc.",
+                                  "InstallLocation":  "C:\\Program Files (x86)\\Ares\\",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Runtime - 2.1.19 (x86)",
+                                  "DisplayVersion":  "2.1.19.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Ares Server",
+                                  "DisplayVersion":  "5.0.8.0",
+                                  "Publisher":  "Atlas Systems, Inc.",
+                                  "InstallLocation":  "C:\\Ares\\",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.4148",
+                                  "DisplayVersion":  "9.0.30729.4148",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 Redistributable (x86) - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Runtime - 2.1.19 (x86)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Ares Security Update 20141104",
+                                  "DisplayVersion":  "1.00.0000",
+                                  "Publisher":  "Atlas Systems, Inc.",
+                                  "InstallLocation":  "C:\\Program Files (x86)\\Atlas Systems, Inc\\Ares Security Update 20141104\\",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "SQL Server Browser for SQL Server 2012",
+                                  "DisplayVersion":  "11.4.7001.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core 2.1.19 - Windows Server Hosting",
+                                  "DisplayVersion":  "2.1.19.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2010  x86 Runtime - 10.0.40219",
+                                  "DisplayVersion":  "10.0.40219",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 Redistributable (x86) - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Host FX Resolver - 2.1.19 (x86)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft ASP.NET Core 2.1.19 Shared Framework (x86)",
+                                  "DisplayVersion":  "2.1.19.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 x86 Additional Runtime - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.21005",
+                                  "DisplayVersion":  "12.0.21005.1",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2015-2022 Redistributable (x64) - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2008 R2 Management Objects",
+                                  "DisplayVersion":  "10.51.2500.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2022 X86 Additional Runtime - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.6161",
+                                  "DisplayVersion":  "9.0.30729.6161",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 x86 Additional Runtime - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2008 Redistributable - x86 9.0.30729.4974",
+                                  "DisplayVersion":  "9.0.30729.4974",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 x86 Minimum Runtime - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2022 X86 Minimum Runtime - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server System CLR Types",
+                                  "DisplayVersion":  "10.51.2500.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2012 Redistributable (x64) - 11.0.61030",
+                                  "DisplayVersion":  "11.0.61030.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 Redistributable (x86) - 12.0.21005",
+                                  "DisplayVersion":  "12.0.21005.1",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Framework 4 Multi-Targeting Pack",
+                                  "DisplayVersion":  "4.0.30319",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Ares Client",
+                                  "DisplayVersion":  "5.0.8.0",
+                                  "Publisher":  "Atlas Systems, Inc.",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft SQL Server 2012 Policies ",
+                                  "DisplayVersion":  "11.0.2100.60",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft ASP.NET MVC 2",
+                                  "DisplayVersion":  "2.0.60926.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Host - 2.1.19 (x86)",
+                                  "DisplayVersion":  "16.76.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 x86 Minimum Runtime - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2015-2022 Redistributable (x86) - 14.42.34433",
+                                  "DisplayVersion":  "14.42.34433.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft .NET Core Runtime - 2.1.19 (x64)",
+                                  "DisplayVersion":  "2.1.19.28928",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2013 Redistributable (x64) - 12.0.40660",
+                                  "DisplayVersion":  "12.0.40660.0",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  null,
+                                  "RegistryView":  "32-bit"
+                              },
+                              {
+                                  "DisplayName":  "Microsoft Visual C++ 2010  x86 Redistributable - 10.0.40219",
+                                  "DisplayVersion":  "10.0.40219",
+                                  "Publisher":  "Microsoft Corporation",
+                                  "InstallLocation":  "",
+                                  "RegistryView":  "32-bit"
+                              }
+                          ],
+    "Services":  [
+                     {
+                         "Name":  "AmazonSSMAgent",
+                         "DisplayName":  "Amazon SSM Agent",
+                         "State":  "Running",
+                         "StartMode":  "Auto",
+                         "StartName":  "LocalSystem",
+                         "ProcessId":  2696,
+                         "Executable":  "C:\\Program Files\\Amazon\\SSM\\amazon-ssm-agent.exe"
+                     },
+                     {
+                         "Name":  "AresSysMan",
+                         "DisplayName":  "Ares System Manager",
+                         "State":  "Stopped",
+                         "StartMode":  "Manual",
+                         "StartName":  "LocalSystem",
+                         "ProcessId":  0,
+                         "Executable":  "C:\\Ares\\Admin\\AresSystemManager.exe"
+                     },
+                     {
+                         "Name":  "MSSQLSERVER",
+                         "DisplayName":  "SQL Server (MSSQLSERVER)",
+                         "State":  "Running",
+                         "StartMode":  "Auto",
+                         "StartName":  "NT Service\\MSSQLSERVER",
+                         "ProcessId":  4648,
+                         "Executable":  "C:\\Program Files\\Microsoft SQL Server\\MSSQL11.MSSQLSERVER\\MSSQL\\Binn\\sqlservr.exe"
+                     },
+                     {
+                         "Name":  "SQLBrowser",
+                         "DisplayName":  "SQL Server Browser",
+                         "State":  "Stopped",
+                         "StartMode":  "Disabled",
+                         "StartName":  "NT AUTHORITY\\LOCALSERVICE",
+                         "ProcessId":  0,
+                         "Executable":  "C:\\Program Files (x86)\\Microsoft SQL Server\\90\\Shared\\sqlbrowser.exe"
+                     },
+                     {
+                         "Name":  "SQLSERVERAGENT",
+                         "DisplayName":  "SQL Server Agent (MSSQLSERVER)",
+                         "State":  "Running",
+                         "StartMode":  "Auto",
+                         "StartName":  "NT Service\\SQLSERVERAGENT",
+                         "ProcessId":  6316,
+                         "Executable":  "C:\\Program Files\\Microsoft SQL Server\\MSSQL11.MSSQLSERVER\\MSSQL\\Binn\\SQLAGENT.EXE"
+                     },
+                     {
+                         "Name":  "SQLWriter",
+                         "DisplayName":  "SQL Server VSS Writer",
+                         "State":  "Running",
+                         "StartMode":  "Auto",
+                         "StartName":  "LocalSystem",
+                         "ProcessId":  3124,
+                         "Executable":  "C:\\Program Files\\Microsoft SQL Server\\90\\Shared\\sqlwriter.exe"
+                     },
+                     {
+                         "Name":  "W3SVC",
+                         "DisplayName":  "World Wide Web Publishing Service",
+                         "State":  "Stopped",
+                         "StartMode":  "Disabled",
+                         "StartName":  "localSystem",
+                         "ProcessId":  0,
+                         "Executable":  "C:\\WINDOWS\\system32\\svchost.exe"
+                     },
+                     {
+                         "Name":  "WAS",
+                         "DisplayName":  "Windows Process Activation Service",
+                         "State":  "Stopped",
+                         "StartMode":  "Disabled",
+                         "StartName":  "localSystem",
+                         "ProcessId":  0,
+                         "Executable":  "C:\\WINDOWS\\system32\\svchost.exe"
+                     }
+                 ],
+    "SqlRegistryInstances":  [
+                                 {
+                                     "Instance":  "MSSQLSERVER",
+                                     "InstanceId":  "MSSQL11.MSSQLSERVER",
+                                     "Edition":  "Standard Edition",
+                                     "Version":  "11.4.7001.0",
+                                     "PatchLevel":  "11.4.7507.2",
+                                     "RegistryRoot":  "HKLM:\\SOFTWARE\\Microsoft\\Microsoft SQL Server"
+                                 }
+                             ],
+    "SqlEngineListeners":  [
+                               {
+                                   "LocalAddress":  "::",
+                                   "LocalPort":  1433,
+                                   "OwningProcess":  4648
+                               },
+                               {
+                                   "LocalAddress":  "0.0.0.0",
+                                   "LocalPort":  1433,
+                                   "OwningProcess":  4648
+                               },
+                               {
+                                   "LocalAddress":  "::1",
+                                   "LocalPort":  1434,
+                                   "OwningProcess":  4648
+                               },
+                               {
+                                   "LocalAddress":  "127.0.0.1",
+                                   "LocalPort":  1434,
+                                   "OwningProcess":  4648
+                               }
+                           ],
+    "ScheduledTasks":  [
+
+                       ],
+    "Iis":  {
+                "Sites":  [
+                              {
+                                  "Name":  "Default Web Site",
+                                  "Id":  1,
+                                  "State":  "Stopped",
+                                  "Bindings":  [
+                                                   {
+                                                       "Protocol":  "https",
+                                                       "Address":  "*:443:libarestest.umd.edu",
+                                                       "CertificateStore":  "My",
+                                                       "Thumbprint":  "ECC44548399356FA22E5DD685DC0A1337C674A2F",
+                                                       "SslFlags":  "None"
+                                                   }
+                                               ],
+                                  "Applications":  [
+                                                       {
+                                                           "Path":  "/",
+                                                           "Pool":  "ASP.NET v4.0 Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\Ares"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares",
+                                                           "Pool":  "Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\Ares"
+                                                                               },
+                                                                               {
+                                                                                   "Path":  "/Docs",
+                                                                                   "PhysicalPath":  "E:\\AresDocs\\PublicDocs"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares/WebService",
+                                                           "Pool":  "Ares WebService",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\Ares\\Web\\WebService"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares/TestWeb",
+                                                           "Pool":  "Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\Ares\\TestWeb"
+                                                                               }
+                                                                           ]
+                                                       }
+                                                   ]
+                              },
+                              {
+                                  "Name":  "Ares",
+                                  "Id":  2,
+                                  "State":  "Stopped",
+                                  "Bindings":  [
+                                                   {
+                                                       "Protocol":  "http",
+                                                       "Address":  "*:80:",
+                                                       "CertificateStore":  null,
+                                                       "Thumbprint":  null,
+                                                       "SslFlags":  null
+                                                   }
+                                               ],
+                                  "Applications":  [
+                                                       {
+                                                           "Path":  "/",
+                                                           "Pool":  "ASP.NET v4.0 Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares",
+                                                           "Pool":  "ASP.NET v4.0 Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\Ares"
+                                                                               },
+                                                                               {
+                                                                                   "Path":  "/Docs",
+                                                                                   "PhysicalPath":  "e:\\AresDocs\\"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares/WebService",
+                                                           "Pool":  "AresWebService",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\inetpub\\wwwroot\\Ares\\WebService\\"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares/TestWeb",
+                                                           "Pool":  "Ares",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "E:\\DEF_TEMPLATE\\TestWeb\\"
+                                                                               }
+                                                                           ]
+                                                       },
+                                                       {
+                                                           "Path":  "/Ares/WebApi",
+                                                           "Pool":  "Ares WebService",
+                                                           "Directories":  [
+                                                                               {
+                                                                                   "Path":  "/",
+                                                                                   "PhysicalPath":  "C:\\Ares\\Web\\WebApi\\"
+                                                                               }
+                                                                           ]
+                                                       }
+                                                   ]
+                              }
+                          ],
+                "Pools":  [
+                              {
+                                  "Name":  "DefaultAppPool",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  "Classic .NET AppPool",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v2.0",
+                                  "Pipeline":  "Classic",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  ".NET v2.0 Classic",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v2.0",
+                                  "Pipeline":  "Classic",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  ".NET v2.0",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v2.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  ".NET v4.5 Classic",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Classic",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  ".NET v4.5",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  false,
+                                  "IdentityType":  "ApplicationPoolIdentity",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  "Ares",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  true,
+                                  "IdentityType":  "NetworkService",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  "ASP.NET v4.0 Ares",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  true,
+                                  "IdentityType":  "NetworkService",
+                                  "CustomIdentity":  ""
+                              },
+                              {
+                                  "Name":  "Ares WebService",
+                                  "State":  "Stopped",
+                                  "Runtime":  "v4.0",
+                                  "Pipeline":  "Integrated",
+                                  "Enable32Bit":  true,
+                                  "IdentityType":  "NetworkService",
+                                  "CustomIdentity":  ""
+                              }
+                          ]
+            },
+    "Certificates":  [
+                         {
+                             "Subject":  "CN=libarestest.umd.edu, O=University of Maryland-College Park, S=Maryland, C=US",
+                             "Issuer":  "CN=InCommon RSA Server CA 2, O=Internet2, C=US",
+                             "Thumbprint":  "ECC44548399356FA22E5DD685DC0A1337C674A2F",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2026-03-13T23:59:59.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=AAA Certificate Services, O=Comodo CA Limited, L=Salford, S=Greater Manchester, C=GB",
+                             "Issuer":  "CN=AAA Certificate Services, O=Comodo CA Limited, L=Salford, S=Greater Manchester, C=GB",
+                             "Thumbprint":  "D1EB23A46D17D68FD92564C2F1F1601764D8E349",
+                             "HasPrivateKey":  false,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2028-12-31T23:59:59.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=7aad9442-6c9c-4ee1-8945-48d3e48745a7, DC=ee2d6d72-9535-4242-a077-acf185782f9b",
+                             "Issuer":  "CN=MS-Organization-P2P-Access [2024]",
+                             "Thumbprint":  "C5E951619EFBCA30197CF5306E1922CB89028365",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2025-05-13T22:59:24.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=LIBRWS020TV-01.AD.UMD.EDU",
+                             "Issuer":  "CN=UMD-AD-ISSUER2, DC=AD, DC=UMD, DC=EDU",
+                             "Thumbprint":  "BC583B410B8FA5787AFD7B6B1D22E284902BE461",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2027-02-11T15:13:20.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=7aad9442-6c9c-4ee1-8945-48d3e48745a7",
+                             "Issuer":  "DC=net + DC=windows + CN=MS-Organization-Access + OU=82dbaca4-3e81-46ca-9c73-0950c1eaca97",
+                             "Thumbprint":  "A5A398E506EB9089A652681133FB9F39C36C1D9A",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2035-02-11T16:16:23.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=7aad9442-6c9c-4ee1-8945-48d3e48745a7, DC=ee2d6d72-9535-4242-a077-acf185782f9b",
+                             "Issuer":  "CN=MS-Organization-P2P-Access [2025]",
+                             "Thumbprint":  "A4A7FD851BF87A63FCD0EF2B5B75D8BB04161243",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2026-04-12T23:18:59.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=librws020tv-01.ad.umd.edu, O=University of Maryland-College Park, S=Maryland, C=US",
+                             "Issuer":  "CN=InCommon RSA Server CA 2, O=Internet2, C=US",
+                             "Thumbprint":  "622D1AFADD12F227AD9132C27D6457FE75FF38E6",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2026-03-12T23:59:59.0000000Z"
+                         },
+                         {
+                             "Subject":  "",
+                             "Issuer":  "CN=UMD-AD-ISSUER1, DC=AD, DC=UMD, DC=EDU",
+                             "Thumbprint":  "48FD0E1933229D69698D6DE84F07566F3D4906BD",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2027-02-20T02:49:40.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=7aad9442-6c9c-4ee1-8945-48d3e48745a7, DC=ee2d6d72-9535-4242-a077-acf185782f9b",
+                             "Issuer":  "CN=MS-Organization-P2P-Access [2026]",
+                             "Thumbprint":  "45381CF0C755A38549C497B806124D92ED334B10",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2026-12-16T11:07:05.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=coursereserves.umd.edu, OU=ITD McKeldin Library, O=University of Maryland, STREET=\"7999 Regents Dr,\", L=College Park, S=Maryland, PostalCode=20742, C=US",
+                             "Issuer":  "CN=InCommon RSA Server CA, OU=InCommon, O=Internet2, L=Ann Arbor, S=MI, C=US",
+                             "Thumbprint":  "40DB526D72B3C92B9B7CA38745762C5C1E07D0D8",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2021-12-10T23:59:59.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=libarestest.umd.edu, O=\"University of Maryland, College Park\", L=College Park, S=Maryland, C=US",
+                             "Issuer":  "CN=DigiCert SHA2 High Assurance Server CA, OU=www.digicert.com, O=DigiCert Inc, C=US",
+                             "Thumbprint":  "22962C2F5986356AE047ED68C2F6DA0542AE59DF",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2022-05-11T12:00:00.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=coursereserves.umd.edu, O=\"University of Maryland, College Park\", L=College Park, S=Maryland, C=US",
+                             "Issuer":  "CN=DigiCert SHA2 High Assurance Server CA, OU=www.digicert.com, O=DigiCert Inc, C=US",
+                             "Thumbprint":  "0E0A8566AF0BDF5B2FBC3FBDD9C6BCCE4590FEE2",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2020-12-03T12:00:00.0000000Z"
+                         },
+                         {
+                             "Subject":  "CN=librws020tv.ad.umd.edu, O=University of Maryland-College Park, S=Maryland, C=US",
+                             "Issuer":  "CN=InCommon RSA Server CA 2, O=Internet2, C=US",
+                             "Thumbprint":  "04A34A5027BAF00259706D1F1AA61FDF72A90E8C",
+                             "HasPrivateKey":  true,
+                             "Store":  "My",
+                             "ExpiresUtc":  "2025-12-19T23:59:59.0000000Z"
+                         }
+                     ],
+    "SqlInspectionRequested":  true,
+    "Sql":  [
+                {
+                    "DataSource":  "lpc:.",
+                    "Connected":  true,
+                    "QueryStatus":  {
+                                        "Instance":  "Completed",
+                                        "Databases":  "Completed",
+                                        "DatabaseFiles":  "Completed",
+                                        "InstanceSettings":  "Completed",
+                                        "BackupHistory":  "Completed",
+                                        "AgentJobs":  "Completed",
+                                        "LinkedServers":  "Completed"
+                                    },
+                    "Instance":  [
+                                     {
+                                         "server_name":  "LIBRWS020TV-01",
+                                         "product_version":  "11.0.7507.2",
+                                         "product_level":  "SP4",
+                                         "edition":  "Standard Edition (64-bit)",
+                                         "collation":  "SQL_Latin1_General_CP1_CI_AS",
+                                         "windows_auth_only":  0,
+                                         "is_clustered":  0,
+                                         "is_hadr_enabled":  0,
+                                         "can_view_any_database":  1,
+                                         "connection_transport":  "Shared memory",
+                                         "connection_tcp_port":  null
+                                     }
+                                 ],
+                    "Databases":  [
+                                      {
+                                          "name":  "AresData",
+                                          "compatibility_level":  90,
+                                          "collation_name":  "SQL_Latin1_General_CP1_CI_AS",
+                                          "state_desc":  "ONLINE",
+                                          "recovery_model_desc":  "SIMPLE",
+                                          "is_read_only":  false,
+                                          "is_encrypted":  false,
+                                          "is_cdc_enabled":  false,
+                                          "is_published":  false,
+                                          "is_merge_published":  false,
+                                          "is_distributor":  false,
+                                          "is_broker_enabled":  false
+                                      }
+                                  ],
+                    "DatabaseFiles":  [
+                                          {
+                                              "database_name":  "AresData",
+                                              "logical_name":  "AresData",
+                                              "type_desc":  "ROWS",
+                                              "physical_name":  "e:\\AresData\\AresData.mdf",
+                                              "size_mb":  925.19
+                                          },
+                                          {
+                                              "database_name":  "AresData",
+                                              "logical_name":  "AresData_log",
+                                              "type_desc":  "LOG",
+                                              "physical_name":  "e:\\AresData\\AresData_log.ldf",
+                                              "size_mb":  0.49
+                                          }
+                                      ],
+                    "InstanceSettings":  [
+                                             {
+                                                 "name":  "cost threshold for parallelism",
+                                                 "value_in_use":  5
+                                             },
+                                             {
+                                                 "name":  "max degree of parallelism",
+                                                 "value_in_use":  0
+                                             },
+                                             {
+                                                 "name":  "max server memory (MB)",
+                                                 "value_in_use":  2147483647
+                                             },
+                                             {
+                                                 "name":  "min server memory (MB)",
+                                                 "value_in_use":  16
+                                             }
+                                         ],
+                    "BackupHistory":  [
+                                          {
+                                              "database_name":  "AresData",
+                                              "last_full":  "2026-12-15T00:00:22",
+                                              "last_copy_only_full":  null,
+                                              "last_differential":  null,
+                                              "last_log":  null
+                                          }
+                                      ],
+                    "AgentJobs":  [
+                                      {
+                                          "name":  "AresData backup to HD",
+                                          "enabled":  0
+                                      },
+                                      {
+                                          "name":  "Daily Backup.Subplan_1",
+                                          "enabled":  1
+                                      },
+                                      {
+                                          "name":  "syspolicy_purge_history",
+                                          "enabled":  1
+                                      }
+                                  ],
+                    "LinkedServers":  [
+
+                                      ]
+                }
+            ],
+    "CollectionNotes":  [
+
+                        ]
+}
