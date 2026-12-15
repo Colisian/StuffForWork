@@ -4,7 +4,7 @@
 # =============================================================================
 # Installs a single staff printer via LPD to the Windows print server.
 # The Canon UFR II driver package must be deployed BEFORE this script runs.
-# Jamf should pair this script with the Canon driver package in the same policy,
+# Jamf can pair this script with the Canon driver package in the same policy,
 # or ensure the driver is a prerequisite policy.
 #
 # Author: Oji

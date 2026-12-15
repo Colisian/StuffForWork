@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC1017
 # =============================================================================
 # UMD Libraries - Staff Printer Installation Script (macOS / Jamf Self Service)
 # =============================================================================
