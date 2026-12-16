@@ -1,0 +1,68 @@
+veraPDF 1.30.4 | UMD Libraries | Windows x64
+
+INTUNE ADMIN CENTER
+Apps > Windows > Create > Windows app (Win32)
+Upload veraPDF-1.30.4-x64.intunewin.
+
+Name                veraPDF
+Publisher           veraPDF Consortium (packaged by UMD Libraries)
+Description         Check PDF files against PDF/A and PDF/UA standards.
+App version         1.30.4
+Install behavior    System
+Architecture        x64
+Minimum OS          Select the supported Windows baseline for your pilot.
+Dependencies        None. Eclipse Temurin 17.0.21.1+2 x64 is private to this app.
+Assignment          Available for enrolled devices > select the pilot user group.
+Restart behavior    Determine behavior based on return codes. Keep default MSI codes.
+
+INSTALL COMMAND (one line)
+cmd.exe /d /c "(if not exist C:\ProgramData\UMDLibraries\veraPDF md C:\ProgramData\UMDLibraries\veraPDF) & msiexec.exe /i veraPDF-1.30.4-x64.msi /qn /norestart /L*v C:\ProgramData\UMDLibraries\veraPDF\install.log"
+
+UNINSTALL COMMAND (one line)
+cmd.exe /d /c "(if not exist C:\ProgramData\UMDLibraries\veraPDF md C:\ProgramData\UMDLibraries\veraPDF) & msiexec.exe /x {57A88951-16BD-4A07-A08B-26BCB430245D} /qn /norestart /L*v C:\ProgramData\UMDLibraries\veraPDF\uninstall.log"
+
+DETECTION
+Manually configure detection rules > Add > MSI.
+Product code        {57A88951-16BD-4A07-A08B-26BCB430245D}
+Version check       No. This product code identifies this build of 1.30.4.
+For self-service removal, set Allow available uninstall to Yes.
+
+PILOT ACCEPTANCE
+1. On the original user's device, capture the hostname, local failure time and
+   time zone, exact error and path. From their PowerShell session run
+   Get-Command java.exe -ErrorAction SilentlyContinue
+   If Java resolves, run java.exe -version. The original batch invokes java on PATH.
+2. Have the endpoint security team correlate that time/host with Falcon Endpoint
+   detections. Check action taken, process tree, command line and file hash.
+   A matching prevention or quarantine action is evidence of a block. If there
+   is one, submit the reviewed package to that team before the deployment pilot.
+   The SHA-256 of the original vendor installer JAR is
+   81FF553CCEA73DD262CCE65D4C9918800754A50432424EC799E9D141E38E72BB.
+3. As a standard user on a Windows x64 pilot PC, install from Company Portal.
+   Confirm Installed, then open veraPDF from Start and validate a known PDF.
+   For an independent version check in 64-bit PowerShell run
+   & "$env:ProgramFiles\UMD Libraries\veraPDF\verapdf.bat" --version
+4. Uninstall from Company Portal. Verify removal from Start and Installed apps,
+   and that Company Portal offers Install again after reevaluation.
+5. On failure, inspect install.log or uninstall.log in C:\ProgramData\UMDLibraries\veraPDF.
+   Look above "Return value 3" for the first actionable MSI error. If the log
+   was never created, check AppWorkload.log and IntuneManagementExtension.log
+   in C:\ProgramData\Microsoft\IntuneManagementExtension\Logs.
+
+PACKAGE MAINTENANCE
+Windows Installer owns the app under C:\Program Files\UMD Libraries\veraPDF
+and the all-users Start menu shortcut. MSI installs the app and private runtime
+offline. The shortcut uses the private javaw.exe. The optional vendor CLI and
+GUI batch launchers default to the same runtime. Include runtime security
+updates in the app's patch cycle. The internal MSI is unsigned.
+
+Build-VeraPDF.ps1 regenerates the MSI and .intunewin from the original JAR,
+Temurin x64 JRE archive, WiX 3.14.1 binaries and Microsoft Win32 Content Prep
+Tool. Deliverables are in the new build directory's msi and intune subfolders.
+
+Reference material
+https://docs.verapdf.org/install/
+https://adoptium.net/temurin/releases/
+https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm
+https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool
+https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32

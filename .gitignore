@@ -23,6 +23,8 @@
 *.pdf
 *.cfg
 *.sys
+*.zip
+*.asc
 *.config
 *.intunewin
 *.intunewin.*
