@@ -24,7 +24,7 @@ Revision 4 deploys SysAid Agent **25.4.50.252** to Windows x64 devices and adds 
 
 1. Review the current assignments before saving changes. If the existing app is required across the fleet, use a separate pilot app with no overlapping assignments.
 2. Replace the Win32 content with `Build\Output\Install-SysAidAgent.intunewin`. Set the displayed version to `25.4.50.252`.
-3. For **PowerShell script installer**, replace both scripts in Intune with the current copies from `Source`. For **Command line**, keep the commands below. Keep install behavior set to **System**.
+3. For **PowerShell script installer**, upload `Intune\Invoke-SysAidInstall.ps1` and `Intune\Invoke-SysAidUninstall.ps1` in the corresponding fields. For **Command line**, keep the commands below. Keep install behavior set to **System**.
 4. Replace the detection rule with `Intune\Detect-SysAidAgent.ps1`. An existing `SysAidSessionUtilities.exe` can satisfy a file-exists rule on the previous release and skip the upgrade.
 5. Test a fresh install and an upgrade from `24.4.60.68`. Existing healthy agents at or above the minimum version receive shortcut setup without an MSI downgrade. Confirm the revision 4 marker and asset check-in.
 
@@ -61,7 +61,8 @@ Get-ChildItem -LiteralPath $desktops -Force -File |
 |---|---|
 | Upload package | `Build\Output\Install-SysAidAgent.intunewin` in this project folder |
 | Detection script to upload | `Intune\Detect-SysAidAgent.ps1` in this project folder |
-| Install and uninstall scripts | `Source\Install-SysAidAgent.ps1`, `Source\Uninstall-SysAidAgent.ps1` |
+| PowerShell installer uploads | `Intune\Invoke-SysAidInstall.ps1`, `Intune\Invoke-SysAidUninstall.ps1` |
+| Wrappers inside the package | `Source\Install-SysAidAgent.ps1`, `Source\Uninstall-SysAidAgent.ps1` |
 | Bundled shortcut helper | `Source\Set-SysAidDesktopShortcut.ps1` |
 | Staged package contents | `Build\Staging` in this project folder |
 | Local build configuration | `Build\BuildConfig.json` in this project folder |
@@ -139,7 +140,7 @@ Upload this custom script even if Intune offers an automatically inferred MSI ru
 
 ### Method B PowerShell script installer
 
-Use the same `.intunewin`. Select the PowerShell script installer option and supply the complete contents of `Source\Install-SysAidAgent.ps1`; use `Source\Uninstall-SysAidAgent.ps1` for removal. Depending on the portal, this is an upload or script editor. Configure 64-bit execution where offered.
+Use the same `.intunewin`. Select PowerShell script installer and supply `Intune\Invoke-SysAidInstall.ps1` for installation and `Intune\Invoke-SysAidUninstall.ps1` for removal. Each launches the matching wrapper inside the extracted package in noninteractive 64-bit Windows PowerShell and returns its exit code. This avoids keeping a separate copy of the wrapper in Intune.
 
 Both scripts are below 50 KB and locate bundled files through the script directory or extracted package working directory. The transform and metadata remain bundled files; neither the serial nor the MSI belongs in the script editor. Use the same System context, return codes, requirements, and custom detection as Method A.
 
@@ -219,6 +220,7 @@ Get-Content -LiteralPath 'C:\ProgramData\UMDLibraries\SysAid\Install-SysAidAgent
 | Intune says installed; no asset check-in | Verify server URL/account, SYSTEM connectivity, certificate chain, VPN, and proxy. Use the vendor Agent Healthcheck Utility if needed. |
 | Exit 1618 | Let the other MSI finish; Intune retries using the configured return-code mapping. |
 | Exit 3010 | Restart at the approved time, then confirm Automatic startup, Running state, and asset check-in. |
+| Transcript stops after MSI code 0 with no opening revision line | Check the separately uploaded installer. The revision 3 wrapper omits two mandatory parameters for the revision 4 shortcut helper. Use the launchers above. Let the current attempt finish or time out before retrying. |
 | MSI exit 1603 | Review the newest protected `MSI-Install-*.log`, EDR events, prerequisites, and prior installation state. |
 | MSI exit 1638 or downgrade message | Check the installed release. The wrapper accepts a healthy newer agent rather than downgrading it. |
 | Different server/account or x86 agent | Stop the rollout for that device and plan its migration; no automatic re-enrollment or architecture removal is attempted. |
