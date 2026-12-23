@@ -1,13 +1,13 @@
 ﻿# SysAid Windows Agent Intune Deployment
 
-Deploy the SysAid Windows x64 agent through an Intune Win32 app, starting with a small device pilot. The package targets `https://ticketing.lib.umd.edu` and account `umlibraryitd`.
+Revision 4 deploys SysAid Agent **25.4.50.252** to Windows x64 devices and adds **SysAid - UMD Libraries** to Start for all users. The shared shortcut opens [the UMD Libraries ticketing portal](https://ticketing.lib.umd.edu/) in the user's browser. The agent enrolls under `umlibraryitd`.
 
-The configured package is built locally. Successful installation proves the agent is present and configured; confirm asset check-in separately in SysAid before expanding the deployment.
+---
 
 ## Table of Contents
 
-- [[#Desktop Shortcut Hiding]]
-- [[#Revision 2 Pilot Recovery]]
+- [[#Updating the Intune App]]
+- [[#Start Menu and Desktop]]
 - [[#Deployment Files]]
 - [[#Intune App Setup]]
 - [[#Pilot and Verification]]
@@ -19,58 +19,38 @@ The configured package is built locally. Successful installation proves the agen
 
 ---
 
-## Desktop Shortcut Hiding
+## Updating the Intune App
 > [[#Table of Contents|↑ Back to TOC]]
 
-Revision 3 adds shortcut hiding to installer version 1.0.2. After validating the agent, the installer runs the bundled `Source\Set-SysAidDesktopShortcut.ps1`, then writes its completion marker. It applies the Hidden file attribute to the configured SysAid `.lnk` and `.url` shortcut names on the Public Desktop, existing local profile Desktops, and existing OneDrive Desktop folders. It preserves other file attributes and does not delete shortcuts or change Explorer's global settings. Users who display hidden items can still see the shortcut.
+1. Review the current assignments before saving changes. If the existing app is required across the fleet, use a separate pilot app with no overlapping assignments.
+2. Replace the Win32 content with `Build\Output\Install-SysAidAgent.intunewin`. Set the displayed version to `25.4.50.252`.
+3. For **PowerShell script installer**, replace both scripts in Intune with the current copies from `Source`. For **Command line**, keep the commands below. Keep install behavior set to **System**.
+4. Replace the detection rule with `Intune\Detect-SysAidAgent.ps1`. An existing `SysAidSessionUtilities.exe` can satisfy a file-exists rule on the previous release and skip the upgrade.
+5. Test a fresh install and an upgrade from `24.4.60.68`. Existing healthy agents at or above the minimum version receive shortcut setup without an MSI downgrade. Confirm the revision 4 marker and asset check-in.
 
-The shortcut name comes from the installed agent's `SubmitSRShortcut` setting, with `SysAid` as the fallback. Missing shortcuts are harmless. This step runs for new installs and when validating an existing healthy installation. It covers files present at installation/retry time; it does not continuously hide shortcuts created later or discover arbitrary network-redirected Desktop paths.
-
-Update the Intune app's package, separately uploaded install script, and generated detection script together. Revision 3 detection makes previously completed revisions run the revised installer once, which hides existing shortcuts without reinstalling a healthy MSI. The uninstall script is unchanged. The new helper must remain bundled in the `.intunewin`; only the main install script goes into Intune's install-script field.
-
-For a read-only check of the default shared shortcut location on a pilot device:
-
-```powershell
-Get-ChildItem -LiteralPath "$env:PUBLIC\Desktop" -Force |
-    Where-Object Name -in @('SysAid.lnk', 'SysAid.url') |
-    Select-Object Name, Attributes
-```
-
-Confirm that `Attributes` includes `Hidden`. If agent updates or future logons recreate a visible shortcut, review SysAid's **Install Submit Service Record Shortcut** agent setting to suppress its creation centrally. [SysAid Agent Settings](https://documentation.sysaid.com/classic/docs/agent-settings-form)
+The November pilot's MSI returned 0, but the old wrapper then checked for `SysAidAgent.exe`. This release checks `SysAidSM.exe`, the MSI key file for the `SysAidAgent` service. If logs still show the earlier message, check the latest transcript timestamp and replace any older install script stored separately in Intune.
 
 ---
 
-## Revision 2 Pilot Recovery
+## Start Menu and Desktop
 > [[#Table of Contents|↑ Back to TOC]]
 
-Revision 2 fixes the November 18 pilot failure: the MSI completed with exit code 0, but the installation wrapper checked for `SysAidAgent.exe`, which this MSI does not install. The service is named `SysAidAgent`; its executable is **`SysAidSM.exe`**. The old wrapper returned failure before writing its completion marker, and the original detection script made the same filename assumption.
+- The transform and install command set `ALLOWSUBMITSR=0`. The wrapper also updates the existing `AllowSubmitSR` registry preference when needed.
+- The installer creates and verifies `%ProgramData%\Microsoft\Windows\Start Menu\Programs\SysAid - UMD Libraries.lnk`. This is an All apps entry. It does not pin anything to Start or the taskbar.
+- The helper checks the Public desktop, local profile desktops and standard OneDrive desktop paths for `.lnk` and `.url` files named SysAid, SysAid Agent, or the configured shortcut name. It removes recognized SysAid targets, including previously hidden links. Unrecognized targets are preserved. Check the install transcript for warnings.
+- In the [SysAid Agent Settings profile](https://documentation.sysaid.com/classic/docs/agent-settings-form) applied to the pilot computers, clear **Install Submit Service Record Shortcut**. Check the profile for existing devices too. The wrapper runs during installation. It does not monitor future server policy changes or newly synced desktop files.
 
-The reviewed executable name now lives in `Package-Metadata.json` and is included in both deployment metadata and generated detection. A regression test follows the actual MSI service component to its executable key file. The corrected wrapper verifies an existing healthy agent, skips MSI installation/repair when unnecessary, and writes completion revision 2.
-
-To update the existing Intune pilot app:
-
-1. Upload the rebuilt `Build\Output\Install-SysAidAgent.intunewin`.
-2. If using Intune's PowerShell script installer, replace the **install script** with the current `Source\Install-SysAidAgent.ps1`. Updating only the package leaves a separately uploaded old script unchanged. The uninstall script has not changed for this fix.
-3. Replace custom detection with the current `Intune\Detect-SysAidAgent.ps1`.
-4. Save the app and sync/retry the pilot device. The agent does not need to be uninstalled first.
-5. Confirm Intune reports installation success and the SysAid device continues checking in.
-
-Do not change exit code 1 to Success or manually create the completion marker to conceal this error. Detection still checks the enrollment target, real executable, service registration, baseline version, and completed wrapper revision.
-
-For a read-only check on the pilot endpoint in 64-bit PowerShell:
+After a check-in and another sign-in, open Start as a standard user, search for **SysAid - UMD Libraries**, and verify the portal opens and the desktop stays clear. Repeat with a second profile. In the signed-in user's PowerShell session, check the desktop paths and saved link with these commands.
 
 ```powershell
-Get-Item -LiteralPath 'C:\Program Files\SysAid\SysAidSM.exe' |
-    Select-Object FullName, @{Name='Version'; Expression={$_.VersionInfo.FileVersion}}
-
-Get-CimInstance -ClassName Win32_Service -Filter "Name='SysAidAgent'" |
-    Select-Object Name, State, PathName
-
-Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\UMDLibraries\SysAidAgent' |
-    Select-Object PackageRevision, ServerUrl, AccountId, InstalledAt
+$start = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SysAid - UMD Libraries.lnk'
+if (Test-Path -LiteralPath $start) {
+    (New-Object -ComObject WScript.Shell).CreateShortcut($start) | Select-Object TargetPath, Arguments
+}
+$desktops = [Environment]::GetFolderPath('CommonDesktopDirectory'), [Environment]::GetFolderPath('DesktopDirectory')
+Get-ChildItem -LiteralPath $desktops -Force -File |
+    Where-Object { $_.Extension -in '.lnk', '.url' -and $_.BaseName -like '*SysAid*' }
 ```
-
-After the revised wrapper succeeds, `PackageRevision` should be `2` or later. A missing marker before the retry is consistent with the earlier wrapper stopping prematurely.
 
 ---
 
@@ -83,28 +63,28 @@ After the revised wrapper succeeds, `PackageRevision` should be `2` or later. A 
 | Detection script to upload | `Intune\Detect-SysAidAgent.ps1` in this project folder |
 | Install and uninstall scripts | `Source\Install-SysAidAgent.ps1`, `Source\Uninstall-SysAidAgent.ps1` |
 | Bundled shortcut helper | `Source\Set-SysAidDesktopShortcut.ps1` |
-| Staged package contents | `Build\Source` in this project folder |
+| Staged package contents | `Build\Staging` in this project folder |
 | Local build configuration | `Build\BuildConfig.json` in this project folder |
 | Build hashes and metadata | `Build\Output\Build-Manifest.json` in this project folder |
 | Endpoint deployment logs | `C:\ProgramData\UMDLibraries\SysAid` |
-| Reviewed MSI | `SysAidAgentx64_WIX.msi`, version `24.4.60.68`, x64 |
+| Reviewed MSI | `Build\Source\SysAidAgentMSI_12-22\SysAidAgentx64_WIX.msi`, version `25.4.50.252`, x64 |
 | Agent service and executable | Service `SysAidAgent`; executable `SysAidSM.exe` |
-| Deployment revision | 3; installation wrapper version 1.0.2 |
-| Product code | `{18D93098-07C7-46E6-97DB-188335C3EB3F}` |
-| MSI SHA256 | `8A3A973ACA0689C4965E4ED4C0EA5C8B52A78ECAE3B173FC8F6A263910CEB55F` |
+| Deployment revision | 4 with installer version 1.1.0 |
+| Product code | `{A7D33BB7-42C0-47D8-A7FF-2640577D1CA1}` |
+| MSI SHA256 | `8418651F697B4D00C645EF4C35A7200D93B252AA49DBD933375CD097CA9BF124` |
 
-The MSI has a valid SysAid Technologies signature. Its enrollment fields originally contain placeholders. The generated transform supplies `ACCOUNTID`, `SERVERURL`, and `SERIAL` without modifying the original signed MSI. **This MSI uses `ACCOUNTID`; the general vendor guide calls the field `ACCOUNT`.**
+The MSI has a valid SysAid Technologies signature. The generated transform supplies `ACCOUNTID`, `SERVERURL`, and `SERIAL` without modifying the original signed MSI. Use `ACCOUNTID` for this MSI.
 
-The staged source contains the two deployment scripts, shortcut helper, MSI, transform, and public deployment metadata. The serial is stored in the build configuration and transform, rather than in PowerShell code or the installation command line. Build configuration, transform, output, and review images are organized under this project folder. The populated `Build` folder is excluded from Git and retains restricted local access; it is inside OneDrive and subject to that folder's synchronization and sharing settings.
+The staged source contains the two deployment scripts, shortcut helper, MSI, transform, and public deployment metadata. The serial stays in the build configuration and transform. Keep both private. Build configuration, transform, output, and review images are organized under this project folder. The populated `Build` folder is excluded from Git and retains restricted local access; it is inside OneDrive and subject to that folder's synchronization and sharing settings.
 
-The original `install.cmd`, `uninstall.cmd`, `Configure-SysAid.ps1`, and root-level `Detect-SysAidAgent.ps1` are retained as reference. Use the new `Source` scripts and `Intune` detection script. The original installer references missing files; its uninstall command uses WMIC.
+Revision 3 is preserved under `Build\Archive\24.4.60.68-r3`. Limit access to archived packages and transforms as well as the current build.
 
 ---
 
 ## Intune App Setup
 > [[#Table of Contents|↑ Back to TOC]]
 
-In the Intune admin center, create **Windows app (Win32)** and upload the package listed above.
+For a new deployment in the Intune admin center, create **Windows app (Win32)** and upload the package listed above.
 
 ### Method A Command line
 
@@ -153,7 +133,7 @@ Choose **Use a custom detection script** and upload the generated `Intune\Detect
 - **Run script as 32-bit process on 64-bit clients:** No.
 - **Enforce script signature check:** No for the supplied unsigned script, or sign it with your approved certificate before requiring signature validation.
 
-Detection requires the completion marker, expected server/account, version `24.4.60.68` or later, agent executable, and service registration. It emits one success line with exit 0; otherwise it exits 1 without success output. It deliberately accepts a temporarily stopped service, so routine service restarts do not trigger repeated application installs. Service health belongs in verification or a separate Remediation.
+Detection requires revision 4 or later, the expected server/account, version `25.4.50.252` or later, the agent executable, service registration, and the shared Start menu shortcut file. It emits one success line with exit 0; otherwise it exits 1 without success output. It deliberately accepts a temporarily stopped service, so routine service restarts do not trigger repeated application installs. Service health belongs in verification or a separate Remediation.
 
 Upload this custom script even if Intune offers an automatically inferred MSI rule. A product-code-only rule cannot verify the enrollment target or completion marker.
 
@@ -181,7 +161,7 @@ Reference: [Microsoft Intune Win32 app setup](https://learn.microsoft.com/en-us/
 Get-Service -Name SysAidAgent | Select-Object Name, Status, StartType
 
 Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\SysAid\InstalledProducts\SysAid' |
-    Select-Object DisplayVersion, ServerURL, AccountID, InstallLocation
+    Select-Object DisplayVersion, ServerURL, AccountID, InstallLocation, AllowSubmitSR, SubmitSRShortcut
 
 Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\UMDLibraries\SysAidAgent' |
     Select-Object PackageRevision, ServerUrl, AccountId, InstalledAt
@@ -215,7 +195,7 @@ The deployment-tool port and Remote Registry instructions in the vendor guide co
 
 Keep **AlwaysInstallElevated** disabled or unconfigured. Intune System context provides the needed rights for this managed install. Microsoft identifies AlwaysInstallElevated as a substantial privilege-escalation risk. [Microsoft security guidance](https://learn.microsoft.com/en-us/windows/win32/msi/alwaysinstallelevated)
 
-The wrappers preserve the MSI's feature defaults and make no antivirus exclusions. Review SysAid's centrally managed remote-control consent and permissions, screenshot hotkey, scripting, and patch-management settings before expanding the pilot. Check CrowdStrike events for agent/service activity. If a verified conflict occurs, use a narrowly scoped approved exception; confirm Rapid7 continues reporting normally.
+The wrappers disable the desktop shortcut and make no antivirus exclusions. Review SysAid's centrally managed remote-control consent and permissions, screenshot hotkey, scripting, and patch-management settings before expanding the pilot. Check CrowdStrike events for agent/service activity. If a verified conflict occurs, use a narrowly scoped approved exception; confirm Rapid7 continues reporting normally.
 
 Treat the serial as enrollment material. The MST and `.intunewin` packaging are not secret storage; administrators can recover their contents, and the vendor stores agent configuration on the endpoint. Restrict build artifacts, logs, and package-sharing access. Property masking and standard MSI logging reduce accidental disclosure, but vendor custom actions may still log sensitive data. Review logs before sharing them. The deployment log folder is restricted to SYSTEM and local administrators.
 
@@ -243,7 +223,7 @@ Get-Content -LiteralPath 'C:\ProgramData\UMDLibraries\SysAid\Install-SysAidAgent
 | MSI exit 1638 or downgrade message | Check the installed release. The wrapper accepts a healthy newer agent rather than downgrading it. |
 | Different server/account or x86 agent | Stop the rollout for that device and plan its migration; no automatic re-enrollment or architecture removal is attempted. |
 | Same baseline version but missing executable/service | The installer attempts an MSI repair with the bundled package. A damaged newer version needs its matching installer. |
-| Agent is installed but Intune detection fails | Confirm the generated detection script is selected, the completion marker exists, and its expected target matches the deployed build. |
+| Agent is installed but Intune detection fails | Confirm the generated detection script is selected, the completion marker is revision 4 or newer, the shared link is present, and the enrollment target matches the deployed build. |
 | Uninstall leaves a service | Check for a legacy EXE install, uninstall protection, or a pending restart. The wrapper fails rather than claiming successful removal. |
 
 Intune delivery logs remain in `C:\ProgramData\Microsoft\IntuneManagementExtension\Logs`; inspect `AppWorkload.log`, `AppActionProcessor.log`, and `IntuneManagementExtension.log` alongside the package logs. These Intune-managed paths are separate from the logs generated by these wrappers.
@@ -259,7 +239,7 @@ Intune delivery logs remain in `C:\ProgramData\Microsoft\IntuneManagementExtensi
 
 The uninstaller discovers registered SysAid Agent MSI product GUIDs, so it can handle a product code changed by a later MSI upgrade. It validates the product name, publisher, and MSI registration, then uses `msiexec /x`. It never queries `Win32_Product` or executes arbitrary registry uninstall strings. Legacy EXE installations need their own reviewed removal method.
 
-The completion marker is removed after successful removal or an MSI-reported pending restart. Deployment logs remain under ProgramData. Removal does not delete asset records from the SysAid server. To roll back an agent version, pilot uninstall followed by a reviewed server-compatible older installer; do not install an older MSI over a newer agent.
+The uninstaller removes the managed Start menu link and completion marker after successful removal or an MSI-reported pending restart. Deployment logs remain under ProgramData. Removal does not delete asset records from the SysAid server. To roll back an agent version, pilot uninstall followed by a reviewed server-compatible older installer; do not install an older MSI over a newer agent.
 
 ---
 
@@ -280,9 +260,9 @@ Or invoke the builder with a different local configuration/tool path:
     -ContentPrepTool '..\.tools\IntuneWinAppUtil.exe'
 ```
 
-The builder checks the original MSI hash and signature, generates the transform, stages the exact package files in `Build\Source`, generates matching detection, and runs Microsoft's Win32 Content Prep Tool with `-s Install-SysAidAgent.ps1`. Output is written to `Build\Output`, outside the staged source folder. Upload the package and detection file from the same build. Endpoint deployment logs continue to use `C:\ProgramData\UMDLibraries\SysAid`.
+The builder checks the original MSI hash and signature, generates the transform, stages the six package files in `Build\Staging`, generates matching detection, and runs Microsoft's Win32 Content Prep Tool with `-s Install-SysAidAgent.ps1`. Output is written to `Build\Output`, outside the staged source folder. Upload the package and detection file from the same build. Endpoint deployment logs continue to use `C:\ProgramData\UMDLibraries\SysAid`.
 
-For a new MSI release, review its signature, architecture, product/upgrade codes, property names, version, and hash before updating `Package-Metadata.json`. Increment `PackageRevision` when a new wrapper configuration must run on devices that already meet the agent version baseline. Rebuild and pilot again. If the URL/account changes, update both metadata and local configuration, and plan existing-agent migration separately.
+For a new MSI release, add the vendor download under `Build\Source` and update `MsiSource` with its relative path. Review its signature, architecture, product/upgrade codes, property names, version, and hash before updating `Package-Metadata.json`. Increment `PackageRevision` when a new wrapper configuration must run on devices that already meet the agent version baseline. Rebuild and pilot again. If the URL/account changes, update both metadata and local configuration, and plan existing-agent migration separately.
 
 For another build machine, copy `SysAidConfig.example.json` to `Build\BuildConfig.json` in this project folder, restrict the build folder to the builder, SYSTEM, and administrators, and enter the serial from SysAid's Downloads page. Keep the populated file out of Git and shared documentation. [SysAid enrollment values](https://documentation.sysaid.com/docs/downloads)
 
@@ -291,7 +271,7 @@ For another build machine, copy `SysAidConfig.example.json` to `Build\BuildConfi
 ## Validation and Sources
 > [[#Table of Contents|↑ Back to TOC]]
 
-Automated checks cover PowerShell 5.1 syntax, the original MSI signature/hash, actual transform generation/application with test enrollment data, mocked installation/removal, success/failure/retry/reboot codes, detection identity/version/completion checks, and `-WhatIf`. The tests never install the agent. Local launch checks exercise 32-bit and 64-bit command-line hosts and the script-editor form without making endpoint changes.
+Automated checks cover PowerShell 5.1 syntax, the original MSI signature/hash, actual transform generation/application with test enrollment data, mocked installation/removal, success/failure/retry/reboot codes, detection identity/version/completion checks, and `-WhatIf`. Tests create real links under temporary desktop and Programs directories and check cleanup, repeated runs, and uninstall. The tests never install the agent. Local launch checks exercise 32-bit and 64-bit command-line hosts and the script-editor form without making endpoint changes.
 
 To rerun the automated checks from the project folder:
 

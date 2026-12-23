@@ -1,11 +1,12 @@
-{
+﻿{
   "MsiFile": "SysAidAgentx64_WIX.msi",
-  "ProductCode": "{18D93098-07C7-46E6-97DB-188335C3EB3F}",
+  "ProductCode": "{A7D33BB7-42C0-47D8-A7FF-2640577D1CA1}",
   "UpgradeCode": "{6B13449A-B56F-4919-BFD8-4B5F4B68468B}",
-  "MinimumVersion": "24.4.60.68",
+  "MinimumVersion": "25.4.50.252",
   "AgentExecutable": "SysAidSM.exe",
-  "MsiSha256": "8A3A973ACA0689C4965E4ED4C0EA5C8B52A78ECAE3B173FC8F6A263910CEB55F",
+  "MsiSha256": "8418651F697B4D00C645EF4C35A7200D93B252AA49DBD933375CD097CA9BF124",
   "ServerUrl": "https://ticketing.lib.umd.edu",
   "AccountId": "umlibraryitd",
-  "PackageRevision": 3
+  "PackageRevision": 4,
+  "MsiSource": "Build\\Source\\SysAidAgentMSI_12-22\\SysAidAgentx64_WIX.msi"
 }

@@ -3,8 +3,8 @@
 Builds a configured SysAid Win32 package and its matching Intune detection script.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-18
-Version: 1.0.2
+Date: 2026-12-23
+Version: 1.1.0
 Does not install the agent or contact Intune. Build files stay in this project's Build folder.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -28,7 +28,7 @@ end {
         if ([string]::IsNullOrWhiteSpace($config.Serial) -or $config.Serial -match '(?i)REPLACE_|please update|your serial') {
             throw 'Enter the enrollment serial in BuildConfig.json before building.'
         }
-        $msiPath = Join-Path $PSScriptRoot $metadata.MsiFile
+        $msiPath = Join-Path $PSScriptRoot $metadata.MsiSource
         if ((Get-FileHash -LiteralPath $msiPath -Algorithm SHA256).Hash -ne $metadata.MsiSha256) {
             throw 'MSI hash differs from the reviewed MSI. Review new MSI metadata before rebuilding.'
         }
@@ -39,7 +39,7 @@ end {
         if (-not (Test-Path -LiteralPath $ContentPrepTool -PathType Leaf)) { throw "Content Prep Tool missing: $ContentPrepTool" }
         $scriptSource = Join-Path $PSScriptRoot 'Source'
         $buildDir = Join-Path $PSScriptRoot 'Build'
-        $sourceDir = Join-Path $buildDir 'Source'
+        $sourceDir = Join-Path $buildDir 'Staging'
         $outputDir = Join-Path $buildDir 'Output'
         $intuneDir = Join-Path $PSScriptRoot 'Intune'
         foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')) {
@@ -53,7 +53,7 @@ end {
         New-Item -ItemType Directory -Path $sourceDir, $outputDir, $intuneDir -Force | Out-Null
         $allowedNames = @($metadata.MsiFile, 'SysAidAgentx64.mst', 'Deployment.json', 'Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')
         if (@(Get-ChildItem -LiteralPath $sourceDir -Force | Where-Object Name -notin $allowedNames).Count) {
-            throw 'Unexpected files in the build Source directory. Review them before packaging.'
+            throw 'Unexpected files in the build Staging directory. Review them before packaging.'
         }
         foreach ($name in @('Install-SysAidAgent.ps1', 'Uninstall-SysAidAgent.ps1', 'Set-SysAidDesktopShortcut.ps1')) {
             Copy-Item -LiteralPath (Join-Path $scriptSource $name) -Destination (Join-Path $sourceDir $name) -Force
@@ -66,7 +66,7 @@ end {
         & (Join-Path $PSScriptRoot 'New-SysAidTransform.ps1') -MsiPath $msiPath -ConfigPath $ConfigPath -OutputPath $transformPath -Confirm:$false
         $metadata | Add-Member -NotePropertyName TransformSha256 -NotePropertyValue (Get-FileHash -LiteralPath $transformPath -Algorithm SHA256).Hash
         $encoding = New-Object Text.UTF8Encoding($true)
-        [IO.File]::WriteAllText((Join-Path $sourceDir 'Deployment.json'), ($metadata | ConvertTo-Json), $encoding)
+        [IO.File]::WriteAllText((Join-Path $sourceDir 'Deployment.json'), ($metadata | Select-Object * -ExcludeProperty MsiSource | ConvertTo-Json), $encoding)
         $template = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Templates\Detect-SysAidAgent.ps1') -Raw
         $expectedJson = $metadata | Select-Object ServerUrl, AccountId, MinimumVersion, AgentExecutable, PackageRevision | ConvertTo-Json -Compress
         $detection = $template.Replace('@@EXPECTEDJSON@@', $expectedJson.Replace("'", "''"))

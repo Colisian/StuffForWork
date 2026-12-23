@@ -3,8 +3,8 @@
 Detects the configured UMD Libraries SysAid installation for Intune.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-18
-Version: 1.0.1
+Date: 2026-12-23
+Version: 1.1.0
 Build generates Intune/Detect-SysAidAgent.ps1. Upload that generated file, not this template.
 Service health and server check-in are separate from application installation detection.
 #>
@@ -31,6 +31,8 @@ end {
         $location = [string]$agent.GetValue('InstallLocation', '')
         if (-not $location -or -not (Test-Path -LiteralPath (Join-Path $location $expected.AgentExecutable) -PathType Leaf)) { exit 1 }
         if (-not (Get-Service -Name 'SysAidAgent' -ErrorAction SilentlyContinue)) { exit 1 }
+        $startLink = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'SysAid - UMD Libraries.lnk'
+        if (-not (Test-Path -LiteralPath $startLink -PathType Leaf)) { exit 1 }
         Write-Output 'UMD Libraries SysAid Agent detected.'
         exit 0
     } catch { exit 1 }

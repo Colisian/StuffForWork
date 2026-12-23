@@ -3,8 +3,8 @@
 Installs the UMD Libraries SysAid agent silently as SYSTEM using its bundled MSI and MST.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-18
-Version: 1.0.2
+Date: 2026-12-23
+Version: 1.1.0
 Works as a packaged command or Intune PowerShell script installer. Supports -WhatIf.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -40,6 +40,7 @@ end {
         if ($LASTEXITCODE -ne 0) { throw 'Unable to restrict the deployment log directory.' }
         Start-Transcript -Path (Join-Path $logDir 'Install-SysAidAgent.log') -Append -Force | Out-Null
         $transcribing = $true
+        Write-Output "SysAid package revision $($config.PackageRevision), minimum version $($config.MinimumVersion)"
         $agentKey = 'HKLM:\SOFTWARE\SysAid\InstalledProducts\SysAid'
         $markerKey = 'HKLM:\SOFTWARE\UMDLibraries\SysAidAgent'
         $current = if (Test-Path -LiteralPath $agentKey) { Get-ItemProperty -LiteralPath $agentKey } else { $null }
@@ -56,7 +57,7 @@ end {
         if ($installedVersion -lt [version]$config.MinimumVersion -or $needsRepair) {
             # Enrollment data stays in the transform, outside the process command line.
             $msiLog = Join-Path $logDir ('MSI-Install-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
-            $arguments = "/i `"$msiPath`" TRANSFORMS=`"$transformPath`" /qn /norestart REBOOT=ReallySuppress /L* `"$msiLog`""
+            $arguments = "/i `"$msiPath`" TRANSFORMS=`"$transformPath`" ALLOWSUBMITSR=0 /qn /norestart REBOOT=ReallySuppress /L* `"$msiLog`""
             if ($needsRepair) { $arguments += ' REINSTALL=ALL REINSTALLMODE=vomus' }
             $installation = Start-Process -FilePath "$env:WINDIR\System32\msiexec.exe" -ArgumentList $arguments -Wait -PassThru
             $msiResult = $installation.ExitCode
@@ -72,6 +73,10 @@ end {
         # SysAidAgent is the service name; its MSI component key file is SysAidSM.exe.
         $executable = Join-Path $installed.InstallLocation $config.AgentExecutable
         if (-not (Test-Path -LiteralPath $executable -PathType Leaf)) { throw "Agent executable is missing: $executable" }
+        # An existing equal/newer agent can skip MSI. Keep its MSI shortcut preference in sync.
+        if ($null -ne $installed.AllowSubmitSR -and [string]$installed.AllowSubmitSR -ne '0') {
+            Set-ItemProperty -Path $agentKey -Name AllowSubmitSR -Value '0' -Force
+        }
         Set-Service -Name 'SysAidAgent' -StartupType Automatic
         try {
             Start-Service -Name 'SysAidAgent'
@@ -80,8 +85,13 @@ end {
             if ($msiResult -ne 3010) { throw }
             Write-Warning 'The MSI requires a reboot. Verify the service and server check-in after restarting.'
         }
-        & (Join-Path $ScriptDir 'Set-SysAidDesktopShortcut.ps1') -ShortcutName ([string]$installed.SubmitSRShortcut) -Confirm:$false
-        # The marker is written last, after shortcut hiding and agent validation complete.
+        $shortcutOptions = @{
+            ShortcutName = @('SysAid', 'SysAid Agent', [string]$current.SubmitSRShortcut, [string]$installed.SubmitSRShortcut)
+            InstallLocation = $installed.InstallLocation
+            ServerUrl = $config.ServerUrl
+        }
+        & (Join-Path $ScriptDir 'Set-SysAidDesktopShortcut.ps1') @shortcutOptions -Confirm:$false
+        # The marker is written last, after Start menu setup and agent validation complete.
         if (-not (Test-Path -LiteralPath $markerKey)) { New-Item -Path $markerKey -Force | Out-Null }
         Set-ItemProperty -Path $markerKey -Name ServerUrl -Value $config.ServerUrl -Force
         Set-ItemProperty -Path $markerKey -Name AccountId -Value $config.AccountId -Force

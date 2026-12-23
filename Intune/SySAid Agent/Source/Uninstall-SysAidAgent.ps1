@@ -3,8 +3,8 @@
 Removes registered SysAid Agent MSI products, including versions updated by SysAid.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-10
-Version: 1.0.0
+Date: 2026-12-23
+Version: 1.1.0
 Does not use WMIC or Win32_Product. Retains deployment logs for troubleshooting.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -54,6 +54,7 @@ end {
         foreach ($product in $products) {
             if ((Test-Path -LiteralPath $product.PSPath) -and $result -ne 3010) { throw 'A SysAid MSI registration remains after uninstall.' }
         }
+        & (Join-Path $ScriptDir 'Set-SysAidDesktopShortcut.ps1') -Remove -Confirm:$false
         $markerKey = 'HKLM:\SOFTWARE\UMDLibraries\SysAidAgent'
         if (Test-Path -LiteralPath $markerKey) { Remove-Item -LiteralPath $markerKey -Recurse -Force }
         Write-Output 'SysAid uninstall completed. Deployment logs were retained.'

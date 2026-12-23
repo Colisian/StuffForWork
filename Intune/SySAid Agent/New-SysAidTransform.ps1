@@ -3,8 +3,8 @@
 Creates a SysAid MSI transform from a local configuration file without installing anything.
 .NOTES
 Author: UMD Libraries IT / Codex
-Date: 2026-11-10
-Version: 1.0.0
+Date: 2026-12-23
+Version: 1.1.0
 The transform contains the enrollment serial. Restrict access to it and the configuration.
 #>
 [CmdletBinding(SupportsShouldProcess)]
@@ -51,6 +51,8 @@ end {
             ACCOUNTID = [string]$config.AccountId
             SERVERURL = [string]$config.ServerUrl
             SERIAL = [string]$config.Serial
+            # Disable the MSI's "Install the Submit Service Record Shortcut" checkbox.
+            ALLOWSUBMITSR = '0'
             MsiHiddenProperties = 'SERIAL;NEWSERIAL;SERVERPROXYPASSWORD;NEWSERVERPROXYPASSWORD;SERVERPROXYPASSWORDENCODED'
         }
         foreach ($name in $properties.Keys) {
