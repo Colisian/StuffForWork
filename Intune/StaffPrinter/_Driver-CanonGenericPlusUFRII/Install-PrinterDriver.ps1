@@ -1,32 +1,15 @@
-﻿<#
+<#
 .SYNOPSIS
-    Installs the Canon Generic Plus UFR II printer driver machine-wide.
-
+    Validates the Canon 3.50 x64 bundle, trusts its pinned publisher and registers the driver.
 .DESCRIPTION
-    Stages every *.inf under the bundled .\Driver\ folder into the driver store with pnputil,
-    then registers the print driver with Add-PrinterDriver. Deploy this as its own Win32 app
-    and set it as a DEPENDENCY of each staff printer app, so the ~driver payload is uploaded
-    once instead of 32 times and uninstalling one printer never touches the shared driver.
-    Also writes a registry sentinel used by the detection rule.
-
-    Exit codes: 0 success, 1 failure.
-
-.PARAMETER DriverName
-    Exact driver name from the INF [Models] section. Default: 'Canon Generic Plus UFR II'.
-
-.PARAMETER InfName
-    File name of the printer-driver INF to stage. Only this INF is installed - the vendor
-    package also ships 32-bit, duplicate, fax/scan and null-driver INFs we don't want.
-
-.EXAMPLE
-    powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\Install-PrinterDriver.ps1
-
+    Run as SYSTEM. The machine publisher entry persists across uninstall.
+    For a new release review all three hashes, signer and detection minimum together.
+    Exit 0 = verified, 1 = failure, 3010 = verified with reboot requested.
 .NOTES
-    Author:  Oji (cmcleod1@umd.edu)
-    Date:    2026-09-22
-    Version: 1.2.0
-    Log:     C:\ProgramData\StaffPrinters\Driver-Install.log
-    Sentinel: HKLM\SOFTWARE\UMDLibraries\StaffPrinters\Driver  (Name, Version)
+    Author: Oji (cmcleod1@umd.edu)
+    Date: 2026-12-23
+    Version: 1.3.0
+    Log: C:\ProgramData\UMDLibraries\StaffPrinters\Driver-Install.log
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -50,66 +33,128 @@ begin {
     $ScriptDir = @($PSScriptRoot, (Get-Location).Path) |
         Where-Object { $_ -and (Test-Path (Join-Path $_ 'Driver')) } | Select-Object -First 1
     if (-not $ScriptDir) { $ScriptDir = (Get-Location).Path }
-    $pnputil = if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { "$env:WINDIR\Sysnative\pnputil.exe" } else { "$env:WINDIR\System32\pnputil.exe" }
-
-    $logDir = 'C:\ProgramData\StaffPrinters'
-    if (-not (Test-Path $logDir)) { New-Item -Path $logDir -ItemType Directory -Force -WhatIf:$false | Out-Null }
+    $logDir = 'C:\ProgramData\UMDLibraries\StaffPrinters'
     $sentinel = 'HKLM:\SOFTWARE\UMDLibraries\StaffPrinters\Driver'
+    $thumbprint = '4CF4A14CD67950C1FE54331AA90D82E56A4928F0'
+    $hashes = @{
+        'cnlb0m.cat'    = 'AA325EB31A6B10194CAB8A9617C064A7329AF01C9014511251F9D702596119C1'
+        'CNLB0MA64.INF' = '48EF2B19BC159BF2DE8179AF2D1BBC6D2E42F3F6C68752C6A5B2016EE88184B4'
+        'gpb0.cab'      = 'EC3B99A60A14DF524B42B787EDD22998AB5EC7F24E9DE052A80978B094DA91A6'
+    }
 
     function ConvertTo-DriverVersion {
-        # DriverVersion is a packed UInt64 (16 bits per part) - return it as [version]
+        <#
+        .SYNOPSIS
+            Unpacks the four 16-bit fields of a spooler driver version.
+        .NOTES
+            Author: Oji
+            Date: 2026-12-23
+            Version: 1.0.0
+        #>
         [CmdletBinding()]
         param([uint64]$Value)
-        [version]('{0}.{1}.{2}.{3}' -f ($Value -shr 48), (($Value -shr 32) -band 0xFFFF), (($Value -shr 16) -band 0xFFFF), ($Value -band 0xFFFF))
+        begin { $ErrorActionPreference = 'Stop' }
+        end {
+            [version]('{0}.{1}.{2}.{3}' -f ($Value -shr 48), (($Value -shr 32) -band 65535), (($Value -shr 16) -band 65535), ($Value -band 65535))
+        }
     }
 }
 
 end {
     $exitCode = 0
     $transcribing = $false
+    $phase = 'Initialize'
     try {
-        try { Start-Transcript -Path (Join-Path $logDir 'Driver-Install.log') -Append -WhatIf:$false | Out-Null; $transcribing = $true } catch { }
-
-        $inf = Get-ChildItem -Path (Join-Path $ScriptDir 'Driver') -Filter $InfName -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $inf) { throw "$InfName not found under $ScriptDir\Driver" }
-
-        # Packaged version = first DriverVer= line of the INF ([Version] section)
-        $verLine = Select-String -Path $inf.FullName -Pattern '^\s*DriverVer\s*=\s*[^,]+,\s*([\d.]+)' | Select-Object -First 1
-        if (-not $verLine) { throw "No DriverVer found in $($inf.Name)" }
-        $packagedVersion = [version]$verLine.Matches[0].Groups[1].Value
-        Write-Output "Packaged: '$DriverName' $packagedVersion ($($inf.Name))"
-
-        $current = Get-PrinterDriver -Name $DriverName -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($current) { Write-Output "Currently registered: $(ConvertTo-DriverVersion $current.DriverVersion) from $($current.InfPath)" }
-
-        if ($PSCmdlet.ShouldProcess($inf.FullName, 'pnputil /add-driver /install')) {
-            & $pnputil /add-driver $inf.FullName /install | Out-Null
-            # 259 = staged, no matching PnP device - expected for printers
-            if ($LASTEXITCODE -notin 0, 259, 3010) { Write-Warning "pnputil exit $LASTEXITCODE for $($inf.Name)" }
+        if (-not $WhatIfPreference) {
+            New-Item -Path $logDir -ItemType Directory -Force | Out-Null
+            Start-Transcript -Path (Join-Path $logDir 'Driver-Install.log') -Append | Out-Null
+            $transcribing = $true
         }
+        Write-Output "Canon installer 1.3.0 on $env:COMPUTERNAME, source $ScriptDir"
+        if (-not [Environment]::Is64BitProcess) { throw 'Use 64-bit Windows PowerShell.' }
+        $phase = 'Validate bundle'
+        if ($InfName -ne 'CNLB0MA64.INF') { throw "Unapproved INF: $InfName" }
+        $folder = Join-Path $ScriptDir 'Driver'
+        foreach ($name in $hashes.Keys) {
+            $stream = [IO.File]::OpenRead((Join-Path $folder $name))
+            try { $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+            finally { $stream.Dispose() }
+            if ($hash -ne $hashes[$name]) { throw "SHA256 mismatch: $name ($hash)" }
+        }
+        $inf = Get-Item -LiteralPath (Join-Path $folder $InfName)
+        $verLine = Select-String -LiteralPath $inf.FullName -Pattern '^\s*DriverVer\s*=\s*[^,]+,\s*([\d.]+)' | Select-Object -First 1
+        $packagedVersion = [version]$verLine.Matches[0].Groups[1].Value
+        Write-Output "Verified SHA256 for INF, CAT and CAB. Packaged: $DriverName $packagedVersion"
 
-        # Register THIS package explicitly. Add-PrinterDriver -Name alone keeps an older
-        # same-name driver already on the PC (e.g. v3.20 pulled down by print-server connections).
-        if ($PSCmdlet.ShouldProcess($DriverName, "Add-PrinterDriver $packagedVersion")) {
+        $phase = 'Validate publisher'
+        $signature = Get-AuthenticodeSignature -LiteralPath (Join-Path $folder 'cnlb0m.cat')
+        $cert = $signature.SignerCertificate
+        Write-Output "Catalog: $($signature.Status) signer=$($cert.Subject) thumbprint=$($cert.Thumbprint) expires=$($cert.NotAfter)"
+        # Windows evaluates the signed timestamp even after the leaf certificate expires.
+        if ($signature.Status -ne 'Valid' -or !$signature.TimeStamperCertificate -or $cert.Thumbprint -ne $thumbprint) {
+            throw "Expected valid timestamped Canon catalog signed by $thumbprint. $($signature.StatusMessage)"
+        }
+        if (Test-Path "Cert:\LocalMachine\Disallowed\$thumbprint") { throw 'Canon signer explicitly distrusted by this machine.' }
+        $publisherPath = "Cert:\LocalMachine\TrustedPublisher\$thumbprint"
+        $trusted = Test-Path $publisherPath
+        Write-Output "Machine TrustedPublisher present: $trusted"
+        $phase = 'Read spooler'
+        $current = Get-PrinterDriver -ErrorAction Stop | Where-Object Name -eq $DriverName | Select-Object -First 1
+        if ($current) {
+            $version = ConvertTo-DriverVersion $current.DriverVersion
+            Write-Output "Currently registered: $version from $($current.InfPath)"
+        }
+        if ($current -and $version -ge $packagedVersion) {
+            Write-Output 'Already compliant. Skipping trust and driver changes.'
+        } elseif ($PSCmdlet.ShouldProcess($DriverName, "Ensure machine publisher trust for $thumbprint and install $packagedVersion")) {
+            $phase = 'Import publisher'
+            if (!$trusted) {
+                # Add only the verified leaf directly, without a temporary certificate file.
+                $store = [Security.Cryptography.X509Certificates.X509Store]::new('TrustedPublisher','LocalMachine')
+                try {
+                    $store.Open('ReadWrite, OpenExistingOnly')
+                    $store.Add($cert)
+                } finally { $store.Close() }
+                if (!(Test-Path $publisherPath)) { throw 'Publisher missing after import. Check certificate policy.' }
+                Write-Output "Imported and verified LocalMachine\TrustedPublisher\$thumbprint"
+            }
+            $phase = 'Stage driver'
+            $pnputil = Join-Path $env:windir 'System32\pnputil.exe'
+            Write-Output "pnputil /add-driver $($inf.FullName) /install"
+            # Windows PowerShell treats native stderr as errors. Capture both streams before checking the exit code.
+            if (!(Test-Path -LiteralPath $pnputil)) { throw "Missing $pnputil" }
+            try {
+                $ErrorActionPreference = 'Continue'
+                $global:LASTEXITCODE = $null
+                $messages = & $pnputil /add-driver $inf.FullName /install 2>&1
+                $code = $LASTEXITCODE
+            } finally { $ErrorActionPreference = 'Stop' }
+            foreach ($message in $messages) { Write-Output "$message" }
+            if ($null -eq $code) { throw 'PnPUtil did not return an exit code.' }
+            Write-Output ('PnPUtil exit {0} (0x{0:X8})' -f $code)
+            if ($code -eq -536870334) { throw 'Publisher trust still missing. Check policy and %windir%\INF\setupapi.dev.log.' }
+            if ($code -notin 0,259,3010) { throw "PnPUtil failed ($code). See %windir%\INF\setupapi.dev.log." }
+            if ($code -eq 3010) { $exitCode = 3010 }
+
+            # Confirm staging even for 259 (no matching device), then force the exact version.
             $staged = Get-WindowsDriver -Online | Where-Object {
                 (Split-Path $_.OriginalFileName -Leaf) -eq $inf.Name -and [version]$_.Version -eq $packagedVersion
             } | Select-Object -First 1
-            if (-not $staged) { throw "pnputil did not stage $($inf.Name) $packagedVersion into the driver store." }
+            if (!$staged) { throw "Driver store missing $InfName $packagedVersion." }
+            $phase = 'Register driver'
             Write-Output "Add-PrinterDriver -InfPath $($staged.OriginalFileName)"
             Add-PrinterDriver -Name $DriverName -InfPath $staged.OriginalFileName
-        }
-
-        if (-not $WhatIfPreference) {
+            $phase = 'Verify installation'
             $installed = Get-PrinterDriver -Name $DriverName -ErrorAction Stop | Select-Object -First 1
             $version = ConvertTo-DriverVersion $installed.DriverVersion
-            if ($version -lt $packagedVersion) { throw "'$DriverName' is still $version after install (expected $packagedVersion)." }
-            if (-not (Test-Path $sentinel)) { New-Item -Path $sentinel -Force | Out-Null }
-            Set-ItemProperty -Path $sentinel -Name 'Name' -Value $DriverName -Force
-            Set-ItemProperty -Path $sentinel -Name 'Version' -Value "$version" -Force
-            Write-Output "SUCCESS: '$DriverName' $version installed."
+            if ($version -lt $packagedVersion) { throw "Registered $version, expected at least $packagedVersion." }
+            if (!(Test-Path $sentinel)) { New-Item -Path $sentinel -Force | Out-Null }
+            Set-ItemProperty -Path $sentinel -Name Name -Value $DriverName -Force
+            Set-ItemProperty -Path $sentinel -Name Version -Value "$version" -Force
+            Write-Output "SUCCESS: $DriverName $version installed. Exit $exitCode."
         }
     } catch {
-        Write-Error "Driver install failed: $($_.Exception.Message)" -ErrorAction Continue
+        Write-Error "Canon install failed [$phase] line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)" -ErrorAction Continue
         $exitCode = 1
     } finally {
         if ($transcribing) { Stop-Transcript | Out-Null }

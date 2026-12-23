@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [intune, printer, driver]
 ---
 # Staff Printer Driver - Canon Generic Plus UFR II (Intune Win32)
@@ -6,7 +6,7 @@ tags: [intune, printer, driver]
 Shared driver app. Every staff printer app lists this as a **dependency**, so the driver is uploaded once and removing one printer never removes the driver.
 
 ## What to drop in here
-Put the **extracted x64** driver in `.\Driver\` so the `.inf` is somewhere under it:
+Place the extracted x64 INF, CAT and CAB directly in `.\Driver\`. Installer 1.3.0 pins all three SHA256 hashes and the Canon signer thumbprint. Review and update these pins and the detection minimum before changing releases. The installer adds the verified signing certificate to LocalMachine\TrustedPublisher when upgrading or installing. This machine-wide trust persists after uninstall.
 
 ```
 _Driver-CanonGenericPlusUFRII\
@@ -31,7 +31,7 @@ If it differs, change `$DriverName` in all three scripts **and** the `DriverName
 | Setting | Value |
 |---|---|
 | Name | `Staff Printer Driver - Canon Generic Plus UFR II` |
-| Installer type | **PowerShell script** -> upload `Install-PrinterDriver.ps1` |
+| Installer type | **PowerShell script** -> upload the updated `Install-PrinterDriver.ps1` separately whenever the installer changes |
 | Uninstaller type | **PowerShell script** -> upload `Uninstall-PrinterDriver.ps1` |
 | Script options | Run as 32-bit: **No** - Enforce signature check: **No** |
 | *(alt) Command line* | `powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\Install-PrinterDriver.ps1` / `...\Uninstall-PrinterDriver.ps1` |
@@ -43,5 +43,5 @@ If it differs, change `$DriverName` in all three scripts **and** the `DriverName
 ```powershell
 Get-PrinterDriver -Name 'Canon Generic Plus UFR II' | Format-List Name, DriverVersion, InfPath
 Get-ItemProperty 'HKLM:\SOFTWARE\UMDLibraries\StaffPrinters\Driver'
-Get-Content C:\ProgramData\StaffPrinters\Driver-Install.log -Tail 30
+Get-Content C:\ProgramData\UMDLibraries\StaffPrinters\Driver-Install.log -Tail 30
 ```
